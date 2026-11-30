@@ -303,3 +303,12 @@ vim.keymap.set("n", "<leader><CR>", "<Cmd>restart<CR>", {
 vim.keymap.set("n", "<C-S-y>", "<C-e>", {
   desc = "Scroll down one line",
 })
+-- remap incremental selection with flash.nvim
+vim.keymap.set({ "n", "x", "o" }, "<c-space>", function()
+  require("flash").treesitter({
+    actions = {
+      ["<c-space>"] = "next",
+      ["<c-h>"] = "prev",
+    },
+  })
+end, { desc = "Treesitter incremental selection" })
