@@ -377,6 +377,8 @@ gdb.printing.register_pretty_printer(
         args = { "${port}", "127.0.0.1" },
       },
     }
+    -- chrome debugging
+    dap.adapters["pwa-chrome"] = dap.adapters["pwa-node"]
 
     for _, ft in ipairs({ "typescript", "typescriptreact", "javascript", "javascriptreact" }) do
       dap.configurations[ft] = {
@@ -390,6 +392,28 @@ gdb.printing.register_pretty_printer(
           sourceMaps = true,
           skipFiles = { "<node_internals>/**" },
           outFiles = { "${workspaceFolder}/dist/**/*.js" },
+        },
+        -- {
+        --   name = "Chrome: Attach to Vite on port 9222",
+        --   type = "pwa-chrome",
+        --   request = "attach",
+        --   address = "127.0.0.1",
+        --   port = 9222,
+        --   urlFilter = "http://localhost:5173/*",
+        --   webRoot = "${workspaceFolder}",
+        --   sourceMaps = true,
+        -- },
+
+        {
+          name = "Chrome: Attach to Vite on port 9222",
+          type = "pwa-chrome",
+          request = "attach",
+          address = "127.0.0.1",
+          port = 9222,
+          webRoot = function()
+            return vim.fn.getcwd()
+          end,
+          sourceMaps = true,
         },
       }
     end
