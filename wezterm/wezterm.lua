@@ -450,6 +450,29 @@ wezterm.on("swap-pane-new", function(window, pane)
 		end
 	end
 end)
+-- Alt-shit-e powershell toggles main/sub; additional panes cycle in creation order.
+wezterm.on("swap-pane-new-ps", function(window, pane)
+	local tab = window:active_tab()
+	main_pane(tab) -- Register the original pane before the first split.
+	local panes = tab:panes()
+	if #panes == 1 then
+		local sub = pane:split({
+			direction = "Right",
+			args = { "C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.7.0.0_x64__8wekyb3d8bbwe\\pwsh.exe" },
+		})
+		focus_zoomed(tab, sub)
+		return
+	end
+	table.sort(panes, function(a, b)
+		return a:pane_id() < b:pane_id()
+	end)
+	for i, candidate in ipairs(panes) do
+		if candidate:pane_id() == pane:pane_id() then
+			focus_zoomed(tab, panes[i % #panes + 1])
+			return
+		end
+	end
+end)
 
 local function jump_to_tab(n)
 	return wezterm.action_callback(function(window, _)
@@ -526,17 +549,18 @@ config.keys = {
 	{ key = "j", mods = "ALT|SHIFT", action = wezterm.action.AdjustPaneSize({ "Down", 1 }) },
 	{ key = "k", mods = "ALT|SHIFT", action = wezterm.action.AdjustPaneSize({ "Up", 1 }) },
 	-- Pane navigation (like Vim: Alt+h/j/k/l)
+	{ key = "h", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Left") },
+	{ key = "l", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Right") },
+	{ key = "k", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Up") },
+	{ key = "j", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Down") },
 	-- Alt + h used for delete word in nvim
-	-- { key = "h", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Left") },
-	-- { key = "l", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Right") },
-	-- { key = "k", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Up") },
-	-- { key = "j", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Down") },
-	{ key = "k", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Right") },
-	{ key = "j", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Left") },
+	-- { key = "k", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Right") },
+	-- { key = "j", mods = "ALT", action = wezterm.action.ActivatePaneDirection("Left") },
 	-- Pane max
 	{ key = "m", mods = "ALT", action = wezterm.action.TogglePaneZoomState },
 	-- Swap Pane
 	{ key = "e", mods = "ALT", action = act.EmitEvent("swap-pane-new") },
+	{ key = "e", mods = "ALT|SHIFT", action = act.EmitEvent("swap-pane-new-ps") },
 	-- Swap Tab
 	{ key = "o", mods = "ALT", action = act.EmitEvent("swap-tab") },
 	-- Test
@@ -545,7 +569,23 @@ config.keys = {
 	{ key = "y", mods = "ALT", action = wezterm.action.QuickSelect },
 	-- Optional: split panes
 	{ key = "v", mods = "ALT", action = wezterm.action.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
+	-- {
+	-- 	key = "v",
+	-- 	mods = "ALT|SHIFT",
+	-- 	action = wezterm.action.SplitHorizontal({
+	-- 		domain = "CurrentPaneDomain",
+	-- 		args = { "C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.7.0.0_x64__8wekyb3d8bbwe\\pwsh.exe" },
+	-- 	}),
+	-- },
 	{ key = "s", mods = "ALT", action = wezterm.action.SplitVertical({ domain = "CurrentPaneDomain" }) },
+	-- {
+	-- 	key = "x",
+	-- 	mods = "ALT|SHIFT",
+	-- 	action = wezterm.action.SplitVertical({
+	-- 		domain = "CurrentPaneDomain",
+	-- 		args = { "C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.7.0.0_x64__8wekyb3d8bbwe\\pwsh.exe" },
+	-- 	}),
+	-- },
 	-- Optional: Close current pane
 	{ key = "w", mods = "ALT", action = wezterm.action.CloseCurrentPane({ confirm = true }) },
 	{ key = "w", mods = "ALT|SHIFT", action = wezterm.action.CloseCurrentPane({ confirm = false }) },

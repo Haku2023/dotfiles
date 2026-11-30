@@ -119,7 +119,7 @@ local emacs_insert = {
   ["<C-d>"] = "<Del>", -- delete next character
   ["<M-b>"] = "<C-Left>", -- backward one word
   ["<M-f>"] = "<C-Right>", -- forward one word
-  ["<M-h>"] = "<C-w>", -- delete previous word
+  -- ["<M-h>"] = "<C-w>", -- delete previous word
 }
 
 for lhs, rhs in pairs(emacs_insert) do
