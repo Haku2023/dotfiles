@@ -220,7 +220,11 @@ local function activate_main_tab(window, tab)
 		previous[tostring(window:window_id())] = current:tab_id()
 		wezterm.GLOBAL.previous_tabs = previous
 	end
-	show_main_pane(tab)
+	for _, p in ipairs(tab:panes_with_info()) do
+		if p.is_zoomed then
+			show_main_pane(tab)
+		end
+	end
 	tab:activate()
 end
 
@@ -232,8 +236,17 @@ local function switch_workspace(window, pane, name)
 	for _, mux_window in ipairs(wezterm.mux.all_windows()) do
 		if mux_window:get_workspace() == name then
 			local tab = mux_window:active_tab()
+			-- if tab then
+			-- 	show_main_pane(tab)
+			-- end
+
 			if tab then
-				show_main_pane(tab)
+				for _, p_info in ipairs(tab:panes_with_info()) do
+					if p_info.is_zoomed then
+						show_main_pane(tab)
+						break
+					end
+				end
 			end
 		end
 	end
@@ -375,7 +388,7 @@ wezterm.on("swap-tab", function(window, _)
 			return
 		end
 	end
-	show_main_pane(window:active_tab())
+	-- show_main_pane(window:active_tab())
 end)
 
 wezterm.on("format-tab-title", function(tab)
