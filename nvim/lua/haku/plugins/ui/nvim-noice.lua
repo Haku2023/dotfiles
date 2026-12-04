@@ -11,6 +11,7 @@ return {
         ["cmp.entry.get_documentation"] = true,
       },
       hover = {
+        silent = true,
         opts = {
           win_options = {
             conceallevel = 0,

@@ -51,7 +51,7 @@ return {
         keymap.set("n", "<leader>D", "<cmd>Telescope diagnostics bufnr=0<CR>", opts) -- show  diagnostics for file
 
         opts.desc = "Show line diagnostics"
-        keymap.set("n", "<leader>ed", vim.diagnostic.open_float, opts) -- show diagnostics for line
+        keymap.set("n", "<leader>dd", vim.diagnostic.open_float, opts) -- show diagnostics for line
 
         keymap.set("n", "[d", function()
           vim.diagnostic.jump({ count = -1 })
@@ -189,7 +189,13 @@ return {
       },
     })
     vim.lsp.config("vtsls", {
+
       settings = {
+        vtsls = {
+          -- automatically use the **TypeScript installed in the project** when it starts.
+          -- `Tsdk` means TypeScript SDK. In your project, that’s `node_modules/typescript`.
+          autoUseWorkspaceTsdk = true,
+        },
         typescript = {
           tsserver = {
             experimental = {
@@ -198,6 +204,15 @@ return {
           },
         },
       },
+      -- settings = {
+      --   typescript = {
+      --     tsserver = {
+      --       experimental = {
+      --         enableProjectDiagnostics = true,
+      --       },
+      --     },
+      --   },
+      -- },
     })
 
     --- https://github.com/microsoft/pyright

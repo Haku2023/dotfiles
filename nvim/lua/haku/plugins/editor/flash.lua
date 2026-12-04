@@ -10,7 +10,7 @@ return {
       wrap = true,
       mode = "exact",
     },
-    continue = true,
+    -- continue = true,
     jump = {
       register = true,
     },
