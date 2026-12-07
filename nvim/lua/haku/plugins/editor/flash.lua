@@ -10,6 +10,7 @@ return {
       wrap = true,
       mode = "exact",
     },
+    -- which makes remote bechavior weird
     -- continue = true,
     jump = {
       register = true,

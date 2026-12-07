@@ -177,6 +177,7 @@ return {
           build = {
             onSave = false,
             forwardSearchAfter = false,
+            useFileList = true,
           },
           diagnostics = {
             ignoredPatterns = { "^Underfull", "^Overfull" },
