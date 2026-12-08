@@ -46,7 +46,12 @@ path=(
 # Add WSL-specific path
 if [[ -n "$WSL_DISTRO_NAME" ]]; then
 	path+=(/mnt/c/Windows)
+	# add go path, needed for jq lsp
+	# macos will be handled through the installation
+	path+=(/usr/local/go/bin)
 fi
+# use tools installed via go install.
+[[ -d "/usr/local/go" ]] && path+=($(go env GOPATH)/bin)
 
 export MANPATH="/usr/local/man:$MANPATH"
 # Latex

@@ -335,6 +335,7 @@ return {
       -- openfoam files added(notice there is default foam filetype detection)
       pattern = {
         [".*Work"] = "foam",
+        [".*Post"] = "foam",
         --   [".*/0%.org/.*"] = "foam",
         --   [".*/0%.orig/.*"] = "foam",
         --   [".*/0/.*"] = "foam",

@@ -11,7 +11,7 @@ return {
     --   branch = "fix/deprecations",
     --   -- keep your existing opts/config here if you had any
     -- },
-    { "folke/neodev.nvim", opts = {} },
+    -- { "folke/neodev.nvim", opts = {} },
   },
   config = function()
     -- import cmp-nvim-lsp plugin
@@ -125,10 +125,14 @@ return {
     vim.lsp.config("lua_ls", {
       settings = {
         Lua = {
-          -- make the language server recognize "vim" global
-          diagnostics = {
-            globals = { "vim" },
+
+          workspace = {
+            library = { vim.env.VIMRUNTIME .. "/lua" },
           },
+          -- make the language server recognize "vim" global
+          -- diagnostics = {
+          --   globals = { "vim" },
+          -- },
           completion = {
             callSnippet = "Replace",
           },

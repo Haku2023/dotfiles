@@ -49,6 +49,7 @@ return {
       "texlab",
       "neocmake",
       "marksman", -- markdown
+      "jqls",
     }
     if not system_clangd then
       table.insert(servers, "clangd")
