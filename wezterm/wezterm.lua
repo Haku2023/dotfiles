@@ -78,8 +78,10 @@ end
 -- window setting
 -- to make windows resized also can exclude the top bar
 config.window_decorations = "NONE"
--- config.window_decorations = "RESIZE"
 -- config.window_close_confirmation = "NeverPrompt"
+-- toggle below setting to eliminate the autohotkey desktop switch problem
+-- toggle it on → go back to window view → back to fullscreen → toggle it off
+-- config.window_decorations = "INTEGRATED_BUTTONS|RESIZE"
 config.window_padding = {
 	left = 0,
 	right = 0,
