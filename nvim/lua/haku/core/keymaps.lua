@@ -198,7 +198,7 @@ keymap.set("n", "<Esc>", "<Cmd>nohlsearch<CR>", { desc = "Clear Highlights" })
 -- no highlight
 keymap.set("n", "<Esc>", "<Cmd>nohlsearch<CR>", { desc = "Clear Highlights" })
 -- paste in insertion
-keymap.set("i", "<C-v>", "<C-o>p", { desc = "Paste in insert mode" })
+-- keymap.set("i", "<C-v>", "<C-o>p", { desc = "Paste in insert mode" })
 -- quickfix
 -- keymap.set("n", "]", "<Cmd>cnext<CR>", "Quickfix next")
 -- keymap.set("n", "[", "<Cmd>cprev<CR>", "Quickfix prev")

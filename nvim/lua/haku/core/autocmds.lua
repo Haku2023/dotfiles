@@ -139,11 +139,18 @@ vim.api.nvim_create_autocmd("FileType", {
         if not first then
           break
         end
-
         if col >= first and col <= last then
-          local path = vim.fn.expand("%:p:h") .. "/" .. target
-          vim.cmd.edit(vim.fn.fnameescape(path))
-          return
+          if target:sub(1, 2) == "./" or target:sub(1, 3) == "../" then
+            local path = vim.fn.expand("%:p:h") .. "/" .. target
+            vim.cmd.edit(vim.fn.fnameescape(path))
+            return
+          elseif target:sub(1, 1) == "/" then
+            vim.cmd.edit(vim.fn.fnameescape(target))
+            return
+          else
+            vim.notify(target .. " is not valid path", vim.log.levels.WARN)
+            return
+          end
         end
 
         offset = last + 1

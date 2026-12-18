@@ -3,6 +3,9 @@ return {
   event = { "BufReadPre", "BufNewFile" },
   dependencies = {
     "JoosepAlviste/nvim-ts-context-commentstring",
+    opts = {
+      enable_autocmd = false,
+    },
   },
   config = function()
     -- import comment plugin safely

@@ -421,11 +421,23 @@ return {
       desc = "Navigate left, keeping maximization",
     },
     {
+      -- "<C-l>",
+      -- function()
+      --   navigate("TmuxNavigateRight")
+      -- end,
+      -- desc = "Navigate right, keeping maximization",
       "<C-l>",
       function()
-        navigate("TmuxNavigateRight")
+        local s = state()
+        if s and s.focus == api.nvim_get_current_win() then
+          navigate("TmuxNavigateRight")
+        elseif vim.fn.exists(":DapNavigateRight") == 2 then
+          vim.cmd("DapNavigateRight")
+        else
+          vim.cmd("TmuxNavigateRight")
+        end
       end,
-      desc = "Navigate right, keeping maximization",
+      desc = "Navigate right",
     },
     { "<leader>sR", reset, desc = "Reset stuck maximizer layout" },
   },

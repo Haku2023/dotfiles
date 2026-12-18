@@ -1,6 +1,7 @@
 return {
   "olimorris/codecompanion.nvim",
-  version = "^19.0.0",
+  -- version = "^19.0.0",
+  version = "^20.0.0",
   dependencies = {
     "nvim-lua/plenary.nvim",
     "nvim-treesitter/nvim-treesitter",
@@ -84,7 +85,7 @@ return {
           return require("codecompanion.adapters").extend("codex", {
             defaults = {
               auth_method = "chat-gpt",
-              model = "6.2 Sol",
+              model = "6.3 Astra",
             },
             env = {},
           })
@@ -160,12 +161,22 @@ return {
           params.cursor = cursor
         end
 
-        local result = self:send_rpc_request(self.METHODS.SESSION_LIST, params)
+        -- local result = self:send_rpc_request(self.METHODS.SESSION_LIST, params)
+        local result = self:send_rpc_request({
+          method = self.METHODS.SESSION_LIST,
+          params = params,
+          timeout = self.adapter_modified.defaults.timeout or 20000,
+        })
         if not result then
           break
         end
 
         for _, session in ipairs(result.sessions or {}) do
+          if session.title == vim.NIL then
+            session.title = nil
+          end
+
+          local stat = type(session.cwd) == "string" and vim.uv.fs_stat(session.cwd)
           local stat = type(session.cwd) == "string" and vim.uv.fs_stat(session.cwd)
 
           if stat and stat.type == "directory" and stat.dev == current.dev and stat.ino == current.ino then

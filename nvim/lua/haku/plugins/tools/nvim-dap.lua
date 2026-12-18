@@ -69,7 +69,7 @@ return {
   },
 
   python = {
-    pythonPath = "/home/haku/Tools/miniconda3/envs/openfoam/bin/pvpython",
+    -- pythonPath = "/home/haku/Tools/miniconda3/envs/openfoam/bin/pvpython",
     ["**/*.py"] = {
       args = { "--epochs", "3", "--debug" },
     },
@@ -1257,26 +1257,27 @@ gdb.printing.register_pretty_printer(
       end
     end
 
-    local function codecompanion_window_exists()
-      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-        local buf = vim.api.nvim_win_get_buf(win)
-
-        if vim.bo[buf].filetype == "codecompanion" then
-          return true
-        end
-      end
-
-      return false
-    end
-
-    vim.keymap.set("n", "<C-l>", function()
-      -- if codecompanion_window_exists() then
-      if codecompanion_window_exists() or vim.fn.winnr("$") > 4 then
-        vim.cmd("TmuxNavigateRight")
-      else
-        navigate_right()
-      end
-    end, { desc = "Navigate right (DAP: focus Watches)" })
+    vim.api.nvim_create_user_command("DapNavigateRight", navigate_right, {})
+    -- local function codecompanion_window_exists()
+    --   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    --     local buf = vim.api.nvim_win_get_buf(win)
+    --
+    --     if vim.bo[buf].filetype == "codecompanion" then
+    --       return true
+    --     end
+    --   end
+    --
+    --   return false
+    -- end
+    --
+    -- vim.keymap.set("n", "<C-l>", function()
+    --   -- if codecompanion_window_exists() then
+    --   if codecompanion_window_exists() or vim.fn.winnr("$") > 4 then
+    --     vim.cmd("TmuxNavigateRight")
+    --   else
+    --     navigate_right()
+    --   end
+    -- end, { desc = "Navigate right (DAP: focus Watches)" })
 
     local function focus_dapui_breakpoints()
       local buf = ui.elements.breakpoints.buffer()

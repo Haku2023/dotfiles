@@ -61,7 +61,13 @@ return {
       mapping = {
         ["<C-k>"] = cmp.mapping.select_prev_item(),
         ["<C-j>"] = cmp.mapping.select_next_item(),
-        ["<C-o>"] = cmp.mapping.complete(),
+        ["<C-o>"] = cmp.mapping(function()
+          if cmp.visible() then
+            cmp.abort()
+          else
+            cmp.complete()
+          end
+        end, { "i" }),
         ["<CR>"] = cmp.mapping.confirm({ select = false }),
       },
       -- sources for autocompletion

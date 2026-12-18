@@ -336,6 +336,7 @@ return {
       pattern = {
         [".*Work"] = "foam",
         [".*Post"] = "foam",
+        [".*Dict"] = "foam",
         --   [".*/0%.org/.*"] = "foam",
         --   [".*/0%.orig/.*"] = "foam",
         --   [".*/0/.*"] = "foam",
