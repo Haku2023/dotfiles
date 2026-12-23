@@ -298,6 +298,18 @@ return {
       })
 
       vim.cmd("colorscheme monokai-pro-octagon")
+      -- Floating window background
+      -- vim.api.nvim_set_hl(0, "NormalFloat", {
+      --   bg = "#1E1F24",
+      -- })
+      -- Visual mode selection
+      vim.api.nvim_set_hl(0, "Visual", {
+        bg = "#505566",
+        -- bg = "#684B36",
+      })
+      vim.api.nvim_set_hl(0, "@lsp.typemod.variable.defaultLibrary.cpp", {
+        fg = "#82CAFF",
+      })
       -- vim.api.nvim_set_hl(0, "@function.fortran", { link = "@label.fortran" })
       vim.api.nvim_set_hl(0, "@function.fortran", { link = "@keyword" })
       vim.api.nvim_set_hl(0, "@keyword.type.fortran", { link = "@keyword" })
@@ -325,6 +337,34 @@ return {
 
       -- vim.api.nvim_set_hl(0, "Search", { bg = "#00ff00", fg = "#000000" })
       --
+      --=== Start OpenMP directives for C and C++
+      vim.api.nvim_set_hl(0, "CppOpenMP", {
+        fg = "#ffaa00",
+        -- fg = "#00D3DC",
+        bold = true,
+        italic = false,
+      })
+
+      local group = vim.api.nvim_create_augroup("CppOpenMPHighlight", {
+        clear = true,
+      })
+
+      vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "FileType" }, {
+        group = group,
+        callback = function()
+          -- Remove the previous match
+          if vim.w.cpp_omp_id then
+            pcall(vim.fn.matchdelete, vim.w.cpp_omp_id)
+            vim.w.cpp_omp_id = nil
+          end
+
+          -- Add a new match for C/C++
+          if vim.bo.filetype == "cpp" or vim.bo.filetype == "c" then
+            vim.w.cpp_omp_id = vim.fn.matchadd("CppOpenMP", [[^\s*#\s*pragma\s\+omp\>.*]], 200)
+          end
+        end,
+      })
+      --=== End OpenMP directives for C and C++
     end,
   },
 }

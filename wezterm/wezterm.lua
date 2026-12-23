@@ -199,6 +199,14 @@ local function main_pane(tab)
 	return oldest
 end
 
+wezterm.on("reset-main-pane", function(window, pane)
+	local tab = window:active_tab()
+	local roles = wezterm.GLOBAL.main_panes or {}
+	local id = tostring(tab:tab_id())
+	roles[id] = pane:pane_id()
+	wezterm.GLOBAL.main_panes = roles
+end)
+
 local function focus_zoomed(tab, pane)
 	if not pane then
 		return
@@ -291,6 +299,27 @@ wezterm.on("create-workspace", function(window, pane)
 					if line ~= "" then
 						switch_workspace(window_i, pane_i, line)
 					end
+				end
+			end),
+		}),
+		pane
+	)
+end)
+wezterm.on("rename-workspace", function(window, pane)
+	window:perform_action(
+		wezterm.action.PromptInputLine({
+			description = wezterm.format({
+				{ Attribute = { Intensity = "Bold" } },
+				{ Foreground = { AnsiColor = "Green" } },
+				{ Text = " Enter new name for this workspace" },
+			}),
+			action = wezterm.action_callback(function(_, _, line)
+				-- line will be `nil` if they hit escape without entering anything
+				-- An empty string if they just hit enter
+				-- Or the actual line of text they wrote
+				if line then
+					local active = wezterm.mux.get_active_workspace()
+					wezterm.mux.rename_workspace(active, line)
 				end
 			end),
 		}),
@@ -578,6 +607,8 @@ config.keys = {
 	{ key = "e", mods = "ALT|SHIFT", action = act.EmitEvent("swap-pane-new-ps") },
 	-- Swap Tab
 	{ key = "o", mods = "ALT", action = act.EmitEvent("swap-tab") },
+	{ key = "i", mods = "ALT", action = act.EmitEvent("reset-main-pane") },
+	{ key = "i", mods = "ALT|SHIFT", action = act.EmitEvent("rename-workspace") },
 	-- Test
 	{ key = "r", mods = "ALT", action = act.EmitEvent("show_status") },
 	-- quick selectmode
