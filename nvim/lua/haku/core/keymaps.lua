@@ -160,21 +160,22 @@ keymap.set("c", "<C-v>", "<C-R>+")
 keymap.set("c", "<C-k>", "<C-\\>e(strpart(getcmdline(), 0, getcmdpos()-1))<CR>")
 
 -- system settings
+-- using leader enter below
 -- keymap.set("n", "<leader>sf", "<Cmd>luafile %<CR>", { desc = "Source current lua file" })
-keymap.set("n", "<leader>sr", function()
-  for module, _ in pairs(package.loaded) do
-    if module == "haku" or module:match("^haku%.") then
-      package.loaded[module] = nil
-    end
-  end
-
-  require("haku.core")
-  require("lazy.manage.reloader").reload({
-    { file = vim.fn.stdpath("config"), what = "manual reload" },
-  })
-
-  vim.notify("Reloaded Neovim config", vim.log.levels.INFO, { title = "Neovim" })
-end, { desc = "Reload Neovim config" })
+-- keymap.set("n", "<leader>sr", function()
+--   for module, _ in pairs(package.loaded) do
+--     if module == "haku" or module:match("^haku%.") then
+--       package.loaded[module] = nil
+--     end
+--   end
+--
+--   require("haku.core")
+--   require("lazy.manage.reloader").reload({
+--     { file = vim.fn.stdpath("config"), what = "manual reload" },
+--   })
+--
+--   vim.notify("Reloaded Neovim config", vim.log.levels.INFO, { title = "Neovim" })
+-- end, { desc = "Reload Neovim config" })
 keymap.set("n", "[z", "zk", { desc = "Jump to next fold" })
 keymap.set("n", "]z", "zj", { desc = "jump to previous fold" })
 

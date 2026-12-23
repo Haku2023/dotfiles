@@ -1145,16 +1145,15 @@ gdb.printing.register_pretty_printer(
       open_dapui()
       dap_virtual_text.enable()
     end
-    dap.listeners.before.event_terminated.dapui_config = function(session)
-      if session.config.type ~= "python" then
+
+    local function close_dapui_on_exit(session)
+      local adapter = session.config.type
+      if adapter ~= "python" and adapter ~= "codelldb" and adapter ~= "gdb" then
         ui.close()
       end
     end
-    dap.listeners.before.event_exited.dapui_config = function(session)
-      if session.config.type ~= "python" then
-        ui.close()
-      end
-    end
+    dap.listeners.before.event_terminated.dapui_config = close_dapui_on_exit
+    dap.listeners.before.event_exited.dapui_config = close_dapui_on_exit
 
     -- Keymaps
     local map = vim.keymap.set

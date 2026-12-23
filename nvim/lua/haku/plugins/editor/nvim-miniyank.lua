@@ -23,9 +23,9 @@ return {
       vim.keymap.set({ "n", "x" }, "<leader>pN", "<Plug>(miniyank-cycleback)")
 
       -- Fix register type after put (char/line/block)
-      vim.keymap.set({ "n", "x" }, "<leader>pc", "<Plug>(miniyank-tochar)")
-      vim.keymap.set({ "n", "x" }, "<leader>pp", "<Plug>(miniyank-toline)")
-      vim.keymap.set({ "n", "x" }, "<leader>pb", "<Plug>(miniyank-toblock)")
+      vim.keymap.set({ "n", "x" }, "<leader>pc", "<Plug>(miniyank-autoput)<Plug>(miniyank-tochar)")
+      vim.keymap.set({ "n", "x" }, "<leader>pp", "<Plug>(miniyank-autoput)<Plug>(miniyank-toline)")
+      vim.keymap.set({ "n", "x" }, "<leader>pb", "<Plug>(miniyank-autoput)<Plug>(miniyank-toblock)")
 
       -- Numbered "slots" backed by named registers (slot 1 = "a, slot 2 = "b, ...).
       -- miniyank only keeps a linear ring; these give you stable, addressable slots.

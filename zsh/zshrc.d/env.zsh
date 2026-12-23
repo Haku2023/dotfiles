@@ -46,12 +46,20 @@ path=(
 # Add WSL-specific path
 if [[ -n "$WSL_DISTRO_NAME" ]]; then
 	path+=(/mnt/c/Windows)
-	# add go path, needed for jq lsp
-	# macos will be handled through the installation
-	path+=(/usr/local/go/bin)
 fi
-# use tools installed via go install.
-[[ -d "/usr/local/go" ]] && path+=($(go env GOPATH)/bin)
+
+# Add the standard Go install directory to PATH if its go binary is executable.
+if [[ -x /usr/local/go/bin/go ]]; then
+	path+=(/usr/local/go/bin)
+	# Add GOPATH/bin to PATH only if go env GOPATH succeeds and returns a nonempty value.
+	# use tools installed via go install.
+	if go_path=$(go env GOPATH) && [[ -n "$go_path" ]]; then
+		path+=("$go_path/bin")
+	fi
+	# Remove the temporary variable from the current shell.
+	# Exporting it would make it available to programs launched by this shell.
+	unset go_path
+fi
 
 export MANPATH="/usr/local/man:$MANPATH"
 # Latex

@@ -74,6 +74,8 @@ local function paste_from_preview(lang)
             lang_hl = "cpp"
           elseif lang == "react" then
             lang_hl = "typescriptreact"
+          elseif lang == "CMake" then
+            lang_hl = "cmake"
           else
             lang_hl = lang
           end
@@ -140,7 +142,7 @@ local function input_desc(lang)
     end
   end)
 end
-for _, lang in ipairs({ "python", "fortran", "zsh", "typescript", "c++", "react", "lua" }) do
+for _, lang in ipairs({ "python", "fortran", "zsh", "typescript", "c++", "react", "lua", "CMake" }) do
   vim.keymap.set("x", "<leader>yl" .. lang:sub(1, 1), function()
     input_desc(lang)
   end, { desc = "Yank to " .. lang .. " slots" })

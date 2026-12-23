@@ -5,6 +5,7 @@
 /nvim/lazy-lock.json
 .nvimlog
 nvim.log
+.DS_Store
 
 # --- any old folders
 old/

@@ -199,8 +199,14 @@ config.bind(
 )
 # config.bind("d", "cmd-run-with-count 20 scroll down")
 # config.bind("u", "cmd-run-with-count 20 scroll up")
-config.bind("u", "scroll-px 0 -400", mode="normal")
-config.bind("d", "scroll-px 0 400", mode="normal")
+# config.bind("u", "scroll-px 0 -400", mode="normal")
+# config.bind("d", "scroll-px 0 400", mode="normal")
+scroll_target = (
+    '(location.protocol === "qute:" && location.hostname === "pdfjs" '
+    '? document.getElementById("viewerContainer") || window : window)'
+)
+config.bind("u", f"jseval -q {scroll_target}.scrollBy(0, -400)", mode="normal")
+config.bind("d", f"jseval -q {scroll_target}.scrollBy(0, 400)", mode="normal")
 config.bind("x", "tab-close")
 config.bind("X", "tab-only -p")
 config.bind("a", "mode-enter insert", mode="normal")
@@ -239,7 +245,7 @@ config.bind(
 )
 config.bind("tt", "spawn --userscript ./translate_ch_jp_message-info.sh", mode="caret")
 config.bind("<ctrl-f>", "spawn --userscript qute-pass.py", mode="normal")
-# config.bind("<Escape>", "mode-leave;;clear-messages", mode="caret")
+config.bind("<Escape>", "mode-leave;;clear-messages", mode="caret")
 config.bind(
     "<Escape>",
     "mode-leave ;; jseval -q document.activeElement.blur()",

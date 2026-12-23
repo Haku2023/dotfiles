@@ -137,7 +137,7 @@ return {
         desc = "Open entry",
       },
       {
-        "<C-s>",
+        "<C-x>",
         function()
           open_entry("split")
         end,
