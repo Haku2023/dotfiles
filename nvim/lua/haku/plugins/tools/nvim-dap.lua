@@ -216,15 +216,110 @@ gdb.printing.register_pretty_printer(
     None, cpp_printers, replace=True
 )
 ]]
+
+    local gcc_python = vim.fn.glob("/home/linuxbrew/.linuxbrew/opt/gcc/share/gcc-*/python", false, true)[1]
+    local cpp_pretty_printers = string.format(
+      [[
+import sys
+import gdb
+
+gcc_python = %s
+
+if gcc_python not in sys.path:
+    sys.path.insert(0, gcc_python)
+
+from libstdcxx.v6 import register_libstdcxx_printers
+
+if not any(
+    getattr(p, "name", "") == "libstdc++-v6"
+    for p in gdb.pretty_printers
+):
+    register_libstdcxx_printers(None)
+]],
+      vim.fn.json_encode(gcc_python)
+    )
+    local cpp_span_xmethods = [[
+import gdb
+import gdb.xmethod
+import re
+
+class SpanSubscriptWorker(gdb.xmethod.XMethodWorker):
+
+    def get_arg_types(self):
+        return gdb.lookup_type("unsigned long")
+
+    def get_result_type(self, obj, index):
+        ptr = obj["_M_ptr"]
+        return ptr.type.target()
+
+    def __call__(self, obj, index):
+        ptr = obj["_M_ptr"]
+        return (ptr + int(index)).dereference()
+
+
+class SpanMatcher(gdb.xmethod.XMethodMatcher):
+
+    def __init__(self):
+        super().__init__("haku_std_span")
+
+    def match(self, class_type, method_name):
+        class_type = class_type.strip_typedefs()
+        name = class_type.tag or ""
+
+        if not re.match(r"^std::span<", name):
+            return None
+
+        if method_name == "operator[]":
+            return SpanSubscriptWorker()
+
+        return None
+
+
+gdb.xmethod.register_xmethod_matcher(
+    None,
+    SpanMatcher(),
+    replace=True
+)
+]]
+    -- dap.adapters.gdb = {
+    --   type = "executable",
+    --   command = "gdb",
+    --   args = {
+    --     "--interpreter=dap",
+    --     "--eval-command",
+    --     "set print pretty on",
+    --     "--eval-command",
+    --     "python exec(" .. vim.fn.json_encode(fortran_string_helper) .. ")",
+    --   },
+    -- }
     dap.adapters.gdb = {
       type = "executable",
       command = "gdb",
       args = {
         "--interpreter=dap",
+
+        -- Prevent debugger-triggered C++ function calls
+        "--eval-command",
+        "set may-call-functions off",
+
+        -- Pretty formatting
         "--eval-command",
         "set print pretty on",
+
+        "--eval-command",
+        "set print elements 100",
+
+        -- Fortran and string helper
         "--eval-command",
         "python exec(" .. vim.fn.json_encode(fortran_string_helper) .. ")",
+
+        -- Standard C++ pretty-printers
+        "--eval-command",
+        "python exec(" .. vim.fn.json_encode(cpp_pretty_printers) .. ")",
+
+        -- Custom std::span XMethods
+        "--eval-command",
+        "python exec(" .. vim.fn.json_encode(cpp_span_xmethods) .. ")",
       },
     }
 

@@ -439,6 +439,29 @@ return {
       end,
       desc = "Navigate right",
     },
+    -- {
+    --   "<C-l>",
+    --   function()
+    --     local s = state()
+    --     local dap = package.loaded["dap"]
+    --     local ft = vim.bo.filetype
+    --
+    --     if
+    --       dap
+    --       and dap.session()
+    --       and not ft:match("^dapui_")
+    --       and ft ~= "dap-repl"
+    --       and vim.fn.exists(":DapNavigateRight") == 2
+    --     then
+    --       vim.cmd("DapNavigateRight")
+    --     elseif s and s.focus == api.nvim_get_current_win() then
+    --       navigate("TmuxNavigateRight")
+    --     else
+    --       vim.cmd("TmuxNavigateRight")
+    --     end
+    --   end,
+    --   desc = "Navigate right (DAP: focus Watches)",
+    -- },
     { "<leader>sR", reset, desc = "Reset stuck maximizer layout" },
   },
 }
