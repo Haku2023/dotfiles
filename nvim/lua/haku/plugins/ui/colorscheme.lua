@@ -360,7 +360,7 @@ return {
 
           -- Add a new match for C/C++
           if vim.bo.filetype == "cpp" or vim.bo.filetype == "c" then
-            vim.w.cpp_omp_id = vim.fn.matchadd("CppOpenMP", [[^\s*#\s*pragma\s\+omp\>.*]], 200)
+            vim.w.cpp_omp_id = vim.fn.matchadd("CppOpenMP", [[^\s*#\s*pragma\s\+omp\>.*]], -1)
           end
         end,
       })

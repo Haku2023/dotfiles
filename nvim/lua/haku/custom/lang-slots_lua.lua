@@ -68,16 +68,17 @@ local function paste_from_preview(lang)
         define_preview = function(self, entry)
           local lines = vim.split(entry.value.content, "\n", { plain = true })
           local preview_buf = self.state.bufnr
+          local desc = entry.value.desc:lower()
           local lang_hl
           vim.api.nvim_buf_set_lines(preview_buf, 0, -1, false, lines)
           if lang == "c++" then
             lang_hl = "cpp"
           elseif lang == "react" then
             lang_hl = "typescriptreact"
-          elseif lang == "CMake" then
-            lang_hl = "cmake"
+          elseif lang == "CMake" and desc:find("json", 1, true) then
+            lang_hl = "json"
           else
-            lang_hl = lang
+            lang_hl = lang:lower()
           end
           require("telescope.previewers.utils").highlighter(preview_buf, lang_hl)
         end,
@@ -90,39 +91,54 @@ local function paste_from_preview(lang)
             vim.api.nvim_put(vim.split(sel.value.content, "\n", { plain = true }), "l", true, false)
           end
         end)
-        map("n", "o", function()
-          local sel = action_state.get_selected_entry()
-          if not sel then
-            return
-          end
+        local mappings = {
+          ["<C-o>"] = "new",
+          ["<C-x>"] = "new",
+          ["<C-v>"] = "vnew",
+        }
+        for key, command in pairs(mappings) do
+          map({ "i", "n" }, key, function()
+            local sel = action_state.get_selected_entry()
+            if not sel then
+              return
+            end
 
-          local desc = sel.value.desc
-          local lines = vim.split(sel.value.content, "\n", { plain = true })
-          actions.close(bufnr)
+            local desc = sel.value.desc
+            local lines = vim.split(sel.value.content, "\n", { plain = true })
+            actions.close(bufnr)
 
-          vim.cmd("new")
-          local edit_buf = vim.api.nvim_get_current_buf()
-          vim.api.nvim_buf_set_name(edit_buf, "lang-slot://" .. edit_buf)
-          vim.bo[edit_buf].buftype = "acwrite"
-          vim.bo[edit_buf].bufhidden = "wipe"
-          vim.bo[edit_buf].filetype = lang
-          vim.api.nvim_buf_set_lines(edit_buf, 0, -1, false, lines)
-          vim.bo[edit_buf].modified = false
+            vim.cmd(command)
+            local edit_buf = vim.api.nvim_get_current_buf()
+            vim.api.nvim_buf_set_name(edit_buf, "lang-slot://" .. edit_buf)
+            vim.bo[edit_buf].buftype = "acwrite"
+            vim.bo[edit_buf].bufhidden = "wipe"
+            local ft = lang:lower()
+            if ft == "c++" then
+              vim.bo[edit_buf].filetype = "cpp"
+            elseif ft == "cmake" and desc:lower():find("json", 1, true) then
+              vim.bo[edit_buf].filetype = "json"
+            else
+              vim.bo[edit_buf].filetype = ft
+            end
+            -- vim.bo[edit_buf].filetype = lang:lower()
+            vim.api.nvim_buf_set_lines(edit_buf, 0, -1, false, lines)
+            vim.bo[edit_buf].modified = false
 
-          vim.api.nvim_create_autocmd("BufWriteCmd", {
-            buffer = edit_buf,
-            callback = function()
-              local edited_lines = vim.api.nvim_buf_get_lines(edit_buf, 0, -1, false)
-              local text = table.concat(edited_lines, "\n")
-              local slot_value = text ~= "" and text or nil
-              if not save_lang_slots(lang, desc, slot_value) then
-                error("Could not save slot " .. desc)
-              end
+            vim.api.nvim_create_autocmd("BufWriteCmd", {
+              buffer = edit_buf,
+              callback = function()
+                local edited_lines = vim.api.nvim_buf_get_lines(edit_buf, 0, -1, false)
+                local text = table.concat(edited_lines, "\n")
+                local slot_value = text ~= "" and text or nil
+                if not save_lang_slots(lang, desc, slot_value) then
+                  error("Could not save slot " .. desc)
+                end
 
-              vim.bo[edit_buf].modified = false
-            end,
-          })
-        end)
+                vim.bo[edit_buf].modified = false
+              end,
+            })
+          end)
+        end
         return true
       end,
     })
